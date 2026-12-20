@@ -1,0 +1,14 @@
+[project]
+name = "medical-claim-processing-system"
+version = "2.0.0"
+description = "FastAPI service for processing and validating medical insurance claim documents"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
