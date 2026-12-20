@@ -1,118 +1,80 @@
-# 🏥 HealthPay – FastAPI Backend for Medical Claim Processing System 
+# Medical Claim Processing System
 
-This backend system automates the processing of medical insurance claim documents using **FastAPI**, **modular AI agents**, and **asynchronous orchestration**. Designed for high extensibility and maintainability, it simulates real-world AI-enhanced workflows for insurance claim automation. 
+A FastAPI service that extracts, classifies, and validates medical claim documents.
+It supports local PDF text extraction and optional OpenAI-powered classification and
+structured field extraction.
 
-## 🔧 Tech Stack
-- **Backend:** FastAPI, Python (3.11+)  
-- **Async / Worker:** Celery, Redis  
-- **Database:** PostgreSQL  
-- **AI:** OpenAI API (modular agent wrappers)  
-- **Schemas & Validation:** Pydantic  
-- **Auth:** JWT (PyJWT / jose)  
-- **Containerization:** Docker & Docker Compose  
-- **Testing:** Pytest, HTTPX (async tests)
-## 🚀 FastAPI-Powered Architecture
+## Features
 
-- **Framework:** FastAPI (async-first design for high-performance APIs)
-- **Endpoint:** `/process-claim` – accepts and processes multiple medical PDFs
-- **Schema Models:** Uses Pydantic for strict and clean data modeling
-- **Agent-Oriented Design:** Each document step (classification, extraction, processing, validation) is handled by dedicated agent classes
+- Async FastAPI endpoints and concurrent document processing
+- PDF text extraction with `pypdf`
+- Optional OpenAI document classification and parsing
+- Pydantic response and validation models
+- Bill/discharge date consistency checks
+- Docker support with a non-root runtime user
+- Focused API and agent tests
 
-## 📄 Endpoint Overview
- 
+## Requirements
+
+- Python 3.11+
+- An optional `OPENAI_API_KEY`
+
+## Run locally
+
+```bash
+python -m pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+OpenAPI documentation is available at `http://localhost:8000/docs`.
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | unset | Enables OpenAI classification and extraction |
+| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model used for agents |
+| `MAX_UPLOAD_SIZE_BYTES` | `10485760` | Maximum upload size |
+
+When no API key is configured, filename-based classification and local PDF extraction
+remain available.
+
+## API
+
+### `GET /health`
+
+Returns service health.
+
 ### `POST /process-claim`
 
-- Accepts multiple PDF files.
-- Processes each file via a pipeline of AI-powered agents 
-- Returns a unified claim validation decision and structured output
+Accepts one or more PDF uploads.
 
-## ⚙️ Processing Pipeline
-
-1. **PDF Validation**
-   - Ensures all uploaded files are valid PDFs.
-
-2. **Document Classification (Agent)**
-   - Classifies documents (`bill`, `discharge_summary`, `id_card`, or `unknown`) based on filename and content snippet.
-   - Prompt-based classification using GPT-4o-mini.
-
-3. **Text Extraction (Agent)**
-   - Extracts the main text from PDF content (plain text; OCR not implemented).
-
-4. **Document-Specific Parsing (Agents)**
-   - **BillAgent**: Extracts fields like `hospital_name`, `total_amount`, `date_of_service`.
-   - **DischargeAgent**: Extracts `patient_name`, `diagnosis`, `admission_date`, `discharge_date`.
-
-5. **Validation Agent**
-   - Checks presence and consistency of fields.
-   - Returns a `claim_decision`: `approved` or `rejected` with reasons.
-
-## 📦 Modular AI Agent Design
-
-Each processing step is encapsulated as a class-based async agent:
-- `DocumentClassifierAgent`
-- `TextExtractionAgent`
-- `BillAgent`
-- `DischargeAgent`
-- `ValidationAgent`
-
-This design ensures the system is:
-- Scalable (easy to add new document types)
-- Testable (each agent can be unit tested independently)
-- Maintainable (loose coupling of logic)
-
-## 🧠 Example Prompts Used
-
-> These are simplified for LLM interactions (via OpenAI GPT-4o-mini):
-
-### Classification Prompt
-\`\`\`
-Classify this document:
-Filename: discharge.pdf
-Content: [first 500 chars]
-Types: bill, discharge_summary, id_card, unknown
-Return: only the type
-\`\`\`
-
-### Bill Extraction Prompt
-\`\`\`
-Extract: hospital_name, total_amount, date_of_service
-Text: [extracted text]
-Return: JSON
-\`\`\`
-
-### Discharge Summary Prompt
-\`\`\`
-Extract: patient_name, diagnosis, admission_date, discharge_date
-Text: [extracted text]
-Return: JSON
-\`\`\`
-
-
-# Run the FastAPI app
-uvicorn main:app --reload
-\`\`\`
-
-### 🧪 Test the Endpoint
-
-Use Postman or \`curl\` to test:
-
-\`\`\`bash
+```bash
 curl -X POST http://localhost:8000/process-claim \
-  -F "files=@./bill.pdf" \
-  -F "files=@./discharge.pdf"
-\`\`\`
-
-## 📁 Project Structure
-
-```
-.
-├── agents/               # Modular AI agent classes
-├── schemas.py            # Pydantic models for API and internal use
-├── utils.py              # File reading, PDF validation helpers
-├── main.py               # FastAPI app with /process-claim route
-├── requirements.txt
-└── README.md
+  -F "files=@bill.pdf" \
+  -F "files=@discharge-summary.pdf"
 ```
 
+The response contains extracted documents, validation findings, and an approved or
+rejected claim decision.
 
----
+## Project structure
+
+```text
+app/
+  api/                 HTTP routes
+  core/                Configuration
+  schemas/             Pydantic models
+  services/            Agents and processing pipeline
+  utils/               File helpers
+tests/                 API and validation tests
+main.py                Backward-compatible ASGI entry point
+Dockerfile             Container build
+requirements.txt       Python dependencies
+```
+
+## Tests
+
+```bash
+pytest -q
+```
