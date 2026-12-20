@@ -1,28 +1,9 @@
-import io
-from typing import List
-from fastapi import UploadFile
+"""Backward-compatible utility imports."""
 
-async def read_file_content(file: UploadFile) -> bytes:
+from app.utils.files import (
+    read_file_content,
+    save_file_to_disk,
+    validate_pdf_files,
+)
 
-    return await file.read()
-
-def save_file_to_disk(file_content: bytes, filename: str, directory: str = "uploads") -> str:
-    """
-    Returns the saved file path.
-    """
-    import os
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-    file_path = os.path.join(directory, filename)
-    with open(file_path, "wb") as f:
-        f.write(file_content)
-    return file_path
-
-def validate_pdf_files(files: List[UploadFile]) -> bool:
-    """
-    Validate that all uploaded files are PDFs.
-    """
-    for file in files:
-        if not file.filename.lower().endswith(".pdf"):
-            return False
-    return True
+__all__ = ["read_file_content", "save_file_to_disk", "validate_pdf_files"]
