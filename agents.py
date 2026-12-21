@@ -8,9 +8,6 @@ openai.api_key = os.getenv("OPENAI_API_KEY")
 
 class BaseAgent:
     async def classify(self, file_content: bytes, filename: str) -> str:
-        """
-        Classify the document type based on content or filename.
-        """
         prompt = f"Classify the following document based on filename and content snippet:\nFilename: {filename}\nContent snippet: {file_content[:500].decode(errors='ignore')}\nPossible types: bill, discharge_summary, id_card, unknown\nReturn only the type."
         response = openai.chat.completions.create(
             model="gpt-4o-mini",
